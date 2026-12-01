@@ -103,6 +103,7 @@ export function menus(app) {
         { label: 'Galeri template', icon: 'dashboard', run: () => D.openDialog(app, 'templates') },
       ] },
       { label: 'Buka', icon: 'folder_open', kid: 'open', run: () => D.openDialog(app) },
+      { label: 'Halaman awal', icon: 'home', run: () => app.showHome() },
       { label: 'Impor', icon: 'upload_file', run: () => D.importDialog(app) },
       { label: 'Buat salinan', icon: 'file_copy', run: () => app.cmd('makeCopy') },
       { sep: true },

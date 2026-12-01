@@ -563,7 +563,7 @@ export function errorCheckDialog(app) {
 
 // ---------- documents ----------
 // Buka spreadsheet (list, favourites, colour categories, Sampah): ./files.js
-export { openDialog } from './files.js';
+export { openDialog, homePage } from './files.js';
 
 export function importDialog(app) {
   const file = el('input', { type: 'file', accept: '.xlsx,.xlsm,.xls,.ods,.csv,.tsv,.txt,.json', style: { display: 'none' } });

@@ -111,13 +111,15 @@ export class App {
       try { wb = Workbook.fromJSON(await store.decodeShare(location.hash.slice(3))); wb.id = uid('wb'); wb.name += ' (salinan)'; history.replaceState(null, '', location.pathname); toast('Spreadsheet dibuka dari tautan bagikan'); } catch (e) { console.error(e); toast('Tautan bagikan tidak valid'); }
     }
     if (!wb) {
-      let id = params.get('id'), skip = null;
-      if (!id) { id = store.lastDoc(); if (id && store.isTrashed(id)) { skip = id; id = null; } }   // moved to the trash (maybe on another device)
+      const id = params.get('id');
       if (id) { const j = await store.loadDoc(id); if (j) wb = Workbook.fromJSON(j); }
-      if (!wb && skip) { const next = (await store.listDocs()).find(x => !x.trashed); const j = next && await store.loadDoc(next.id); if (j) wb = Workbook.fromJSON(j); }
     }
-    if (!wb) { wb = TEMPLATES.find(t => t.id === 'welcome').build(); }
+    // No file in the address (a visitor opening the app, a reload on the start page): start page with the
+    // stored files + "new"; an unsaved blank workbook waits behind it.
+    const home = !wb;
+    if (home) { wb = TEMPLATES.find(t => t.id === 'welcome').build(); this.homeOpen = true; }
     this.openWorkbook(wb, true);
+    if (home) { this.homeOpen = false; await this.showHome(); }
     document.body.classList.remove('loading');
     setInterval(() => { if (this.hasVolatile()) this.after({ save: false }); }, 60000);
   }
@@ -141,9 +143,8 @@ export class App {
     this.renderTabs();
     this.charts.reset();
     this.images.sel = null; this.images.reset();
-    const guest = wb.share && !wb.share.owner;
-    if (!guest) store.setLastDoc(wb.id);
-    history.replaceState(null, '', location.pathname + (guest ? '?share=' + encodeURIComponent(wb.share.key) : '?id=' + encodeURIComponent(wb.id)));
+    if (!initial && this.homeOpen) this.hideHome(false);   // new / imported / opened file: leave the start page
+    if (!this.homeOpen) this.setUrl();
     if (!initial) this.save();
     SH.startLive(this);
     this.updateLockBadge();
@@ -152,6 +153,45 @@ export class App {
     if (!document.body.classList.contains('file-locked')) this.grid.focus();
   }
   openOther() { D.openDialog(this); }
+  // address of the open file (reload / bookmark reopens it); the start page keeps the bare address
+  setUrl() {
+    const wb = this.wb;
+    if (!wb) return;
+    const guest = wb.share && !wb.share.owner;
+    if (!guest) store.setLastDoc(wb.id);
+    history.replaceState(null, '', location.pathname + (guest ? '?share=' + encodeURIComponent(wb.share.key) : '?id=' + encodeURIComponent(wb.id)));
+  }
+  // ---------- start page (ui/files.js homePage): the file list + new spreadsheet, over the app ----------
+  async showHome() {
+    if (this.homeOpen) return;
+    if (this.grid.edit && !this.grid.commitEdit(0, 0)) return;
+    this.homeOpen = true;
+    document.body.classList.add('home-open');
+    document.getElementById('app').inert = true;
+    document.activeElement?.blur?.();
+    for (const id of ['linkchip', 'pagechip', 'celltip']) document.getElementById(id)?.classList.remove('show');
+    history.replaceState(null, '', location.pathname);
+    document.title = 'Amatu Sheets';
+    await this.saveBeforeSwitch();   // the list shows the latest name / time of the open file
+    if (!this.homeOpen) return;
+    const host = el('div#home.home-page', { role: 'main', 'aria-label': 'Halaman awal Amatu Sheets' });
+    document.getElementById('home')?.remove();
+    document.body.append(host);
+    await D.homePage(this, host);
+  }
+  hideHome(focus = true) {
+    if (!this.homeOpen) return;
+    this.homeOpen = false;
+    document.body.classList.remove('home-open');
+    document.getElementById('app').inert = false;
+    document.getElementById('home')?.remove();
+    if (!this.wb) return;
+    document.title = this.wb.name + ' – Amatu Sheets';
+    this.setUrl();
+    if (focus && !document.body.classList.contains('file-locked')) this.grid.focus();
+  }
+  // the open file was deleted for good from the start page: an unsaved blank workbook waits behind it instead
+  blankBehind() { this.openWorkbook(newWorkbook(), true); }
   // Before another file opens: store this one, except an untouched blank sheet (the start page's
   // "Spreadsheet tanpa judul" would otherwise pile up in the file list every time another file is opened).
   saveBeforeSwitch() {
@@ -650,12 +690,14 @@ export class App {
       if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]') ) return;
       if (document.body.classList.contains('file-locked')) return;
       if (document.querySelector('.dlg-back')) return;
+      if (this.homeOpen) return;
       this.onKey(e);
     });
   }
 
   onKey(e, src = 'cell') {
     const g = this.grid, mod = e.ctrlKey || e.metaKey, k = e.key;
+    if (this.homeOpen) return;
     if (document.querySelector('.dlg-back') && src !== 'bar') return;
     if (g.edit) return this.onEditKey(e, src);
     if (src === 'bar') return;
@@ -1040,10 +1082,10 @@ export class App {
     document.getElementById('zoom-val').addEventListener('click', e => openMenu([...[50, 75, 90, 100, 125, 150, 200].map(z => ({ label: z + '%', checked: () => Math.round(this.grid.z * 100) === z, run: () => this.setZoom(z / 100) })), { sep: true }, { label: 'Sensitivitas zoom', icon: 'pinch', sub: () => this.zoomSensItems() }], e.currentTarget.getBoundingClientRect()));
     document.getElementById('btn-share').addEventListener('click', () => SH.shareDialog(this));
     document.getElementById('btn-theme').addEventListener('click', e => openMenu(this.themeMenu(), e.currentTarget.getBoundingClientRect(), { alignRight: true }));
-    document.getElementById('app-logo').addEventListener('click', () => D.openDialog(this));
+    document.getElementById('app-logo').addEventListener('click', () => this.showHome());
     document.getElementById('btn-history').addEventListener('click', () => this.sidebar.open('versions'));
     // shortcut hints of the buttons outside the toolbar (keys.js)
-    for (const [id, label, sc] of [['btn-history', 'Histori versi', 'versions'], ['app-logo', 'Buka spreadsheet', 'open'], ['add-sheet', 'Tambahkan sheet', 'addSheet'], ['all-sheets', 'Semua sheet', 'sheetList'], ['zoom-out', 'Perkecil', 'zoomOut'], ['zoom-in', 'Perbesar', 'zoomIn']]) {
+    for (const [id, label, sc] of [['btn-history', 'Histori versi', 'versions'], ['app-logo', 'Halaman awal · semua spreadsheet', null], ['add-sheet', 'Tambahkan sheet', 'addSheet'], ['all-sheets', 'Semua sheet', 'sheetList'], ['zoom-out', 'Perkecil', 'zoomOut'], ['zoom-in', 'Perbesar', 'zoomIn']]) {
       const b = document.getElementById(id);
       if (b) b.dataset.tip = KY.tip(label, sc);
     }

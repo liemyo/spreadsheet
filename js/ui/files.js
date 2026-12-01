@@ -78,8 +78,10 @@ export function labelsDialog(onDone) {
   });
 }
 
-// ---------- the dialog ----------
-export async function openDialog(app, tab = 'recent') {
+// ---------- the dialog, and the start page (homePage below: same list, full screen) ----------
+export const openDialog = (app, tab = 'recent') => browser(app, tab, null);
+
+async function browser(app, tab, page) {
   await store.purgeTrash().catch(() => 0);
   let docs = await store.listDocs();
   let sort = getSort();
@@ -92,7 +94,7 @@ export async function openDialog(app, tab = 'recent') {
   const pages = {};
   const tBadge = el('span.fb-badge');
   const tabBtn = (id, label, extra) => el('button' + (id === 'trash' ? '.fb-trash-tab' : ''), { type: 'button', role: 'tab', dataset: { id }, onclick: () => show(id) }, label, extra || null);
-  tabs.append(tabBtn('recent', 'Terbaru'), tabBtn('templates', 'Template'), tabBtn('trash', [icon('delete'), 'Sampah'], tBadge));
+  tabs.append(...[tabBtn('recent', page ? 'Spreadsheet' : 'Terbaru'), page ? null : tabBtn('templates', 'Template'), tabBtn('trash', [icon('delete'), 'Sampah'], tBadge)].filter(Boolean));
   const show = id => {
     tabs.querySelectorAll('button').forEach(b => { const on = b.dataset.id === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
     for (const [k, p] of Object.entries(pages)) p.style.display = k === id ? '' : 'none';
@@ -136,7 +138,7 @@ export async function openDialog(app, tab = 'recent') {
     if (wasOpen) await app.save();
     store.trashDoc(x.id);
     x.trashed = Date.now();
-    if (wasOpen) await app.openNewest(x.id);
+    if (wasOpen && !page) await app.openNewest(x.id);
     drawAll();
     toast(`"${x.name}" dipindahkan ke sampah`, { ms: 6000, action: { label: 'Urungkan', run: async () => {
       store.restoreDoc(x.id); x.trashed = null;
@@ -151,7 +153,7 @@ export async function openDialog(app, tab = 'recent') {
     toast(`"${x.name}" dipulihkan`);
   };
   const forget = async list => {   // delete for good; the open workbook moves to another file first
-    if (list.some(x => x.id === curId())) await app.openNewest(list.map(x => x.id));
+    if (list.some(x => x.id === curId())) { if (page) app.blankBehind(); else await app.openNewest(list.map(x => x.id)); }
     for (const x of list) await store.deleteForever(x.id);
     const gone = new Set(list.map(x => x.id));
     docs = docs.filter(x => !gone.has(x.id));
@@ -279,15 +281,18 @@ export async function openDialog(app, tab = 'recent') {
     if (e.key === 'ArrowDown') { e.preventDefault(); list.querySelector('.fb-row')?.focus(); }
     else if (e.key === 'Enter') { const r = list.querySelector('.fb-row'); if (r) { e.preventDefault(); r.click(); } }
   });
+  const importFile = async () => { if (!page) d.close(); (await import('./dialogs.js')).importDialog(app); };
+  const searchBox = el('div.fb-search', icon('search'), search);
   pages.recent = el('div.stack.fb-page',
-    el('div.fb-bar', el('div.fb-search', icon('search'), search),
-      el('button.btn', { type: 'button', onclick: async () => { d.close(); (await import('./dialogs.js')).importDialog(app); } }, icon('upload_file'), el('span.fb-btn-t', 'Impor file'))),
+    page ? null : el('div.fb-bar', searchBox,
+      el('button.btn', { type: 'button', onclick: importFile }, icon('upload_file'), el('span.fb-btn-t', 'Impor file'))),
     chips,
     el('div.fb-table', head, list));
 
   // ----- Template -----
-  pages.templates = el('div.tpl-grid', ...TEMPLATES.filter(t => t.id !== 'welcome').map(t => el('button.tpl', { type: 'button', onclick: () => { d.close(); app.cmd('newDoc', t.id); } },
-    el('div.tpl-thumb', { dataset: { kind: t.id } }, icon(t.icon)), el('div.tpl-name', t.name), el('div.muted.small', t.desc))));
+  const tplCard = t => el('button.tpl', { type: 'button', dataset: { tpl: t.id }, onclick: () => { d.close(); app.cmd('newDoc', t.id); } },
+    el('div.tpl-thumb', { dataset: { kind: t.id } }, icon(t.icon)), el('div.tpl-name', t.name), el('div.muted.small', t.desc));
+  if (!page) pages.templates = el('div.tpl-grid', ...TEMPLATES.filter(t => t.id !== 'welcome').map(tplCard));
 
   // ----- Sampah -----
   const emptyBtn = el('button.btn.fb-empty', { type: 'button', onclick: emptyTrash }, icon('delete_forever'), el('span', 'Kosongkan sampah'));
@@ -326,9 +331,56 @@ export async function openDialog(app, tab = 'recent') {
     el('div.fb-note', icon('auto_delete'), el('span', `Spreadsheet di sampah dihapus permanen otomatis setelah ${store.TRASH_DAYS} hari. Pulihkan untuk memakainya lagi.`), emptyBtn),
     el('div.fb-table.trash', tHead, tList));
 
-  const drawAll = (focusId, focusSel) => { drawRecent(focusId, focusSel); drawTrash(focusId); };
+  let drawHead = null;   // start page: back button + file count
+  const drawAll = (focusId, focusSel) => { drawRecent(focusId, focusSel); drawTrash(focusId); drawHead?.(); };
   drawAll();
-  body.append(tabs, pages.recent, pages.templates, pages.trash);
+  if (!page) {
+    body.append(tabs, pages.recent, pages.templates, pages.trash);
+    show(tab);
+    d = dialog({ title: 'Buka spreadsheet', width: 860, cls: 'dlg-home', body });
+    return;
+  }
+
+  // ----- start page: header (search), "Mulai spreadsheet baru" strip (blank, templates, import), then the list -----
+  d = { el: page, close: () => app.hideHome() };
+  // "← <name>" back to the file behind the page, when it is a stored file still in the list
+  const backT = el('span.hm-back-t');
+  const back = el('button.btn.hm-back', { type: 'button', 'data-tip': 'Kembali ke spreadsheet yang terbuka', onclick: () => app.hideHome() }, icon('arrow_back'), backT);
+  const count = el('span.hm-count');
+  const strip = el('div.hm-strip',
+    ...TEMPLATES.filter(t => t.id !== 'welcome').map(tplCard),
+    el('button.tpl.hm-import', { type: 'button', onclick: importFile },
+      el('div.tpl-thumb', { dataset: { kind: 'import' } }, icon('upload_file')), el('div.tpl-name', 'Impor file'), el('div.muted.small', 'Excel (.xlsx), CSV, ODS')));
+  // ‹ › buttons for the template row (it scrolls sideways; touch screens just swipe)
+  const arrow = dir => el('button.icon-btn.hm-arrow.' + (dir < 0 ? 'l' : 'r'), { type: 'button', 'aria-label': dir < 0 ? 'Template sebelumnya' : 'Template berikutnya',
+    onclick: () => strip.scrollBy({ left: dir * Math.max(200, strip.clientWidth * 0.8), behavior: 'smooth' }) }, icon(dir < 0 ? 'chevron_left' : 'chevron_right'));
+  const arL = arrow(-1), arR = arrow(1);
+  const arrows = () => { const m = strip.scrollWidth - strip.clientWidth; arL.hidden = strip.scrollLeft <= 4; arR.hidden = strip.scrollLeft >= m - 4; };
+  strip.addEventListener('scroll', arrows, { passive: true });
+  new ResizeObserver(arrows).observe(strip);
+  drawHead = () => {
+    const x = docs.find(y => y.id === curId() && !y.trashed);
+    back.hidden = !x; backT.textContent = x ? x.name : '';
+    const n = docs.filter(y => !y.trashed).length;
+    count.textContent = n ? n + ' spreadsheet' : '';
+  };
+  drawHead();
+  page.replaceChildren(
+    el('header.hm-top.glass',
+      el('div.hm-brand', el('img', { src: 'icon.svg', alt: '', width: 34, height: 34 }), el('span', 'Amatu Sheets')),
+      el('div.hm-search', searchBox),
+      back),
+    el('main.hm-main',
+      el('section.hm-new',
+        el('h2.hm-h', 'Mulai spreadsheet baru'),
+        el('div.hm-strip-wrap', strip, arL, arR)),
+      el('section.hm-files.fb',
+        el('div.hm-files-head', el('h2.hm-h', 'Dokumen'), count),
+        tabs, pages.recent, pages.trash)));
   show(tab);
-  d = dialog({ title: 'Buka spreadsheet', width: 860, cls: 'dlg-home', body });
+  if (!matchMedia('(pointer: coarse)').matches) search.focus({ preventScroll: true });
 }
+
+// Start page shown to every visitor who opens the app without a file in the address (?id= / share link):
+// the list of stored spreadsheets plus "new" from blank or a template. app.showHome() / hideHome() own the element.
+export function homePage(app, host) { return browser(app, 'recent', host); }

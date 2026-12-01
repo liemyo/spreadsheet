@@ -356,7 +356,7 @@ export function installPrint(app) {
   window.addEventListener('keydown', e => {
     if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || (e.key !== 'p' && e.key !== 'P' && e.code !== 'KeyP')) return;
     e.preventDefault(); e.stopPropagation();
-    if (document.body.classList.contains('file-locked')) return;
+    if (document.body.classList.contains('file-locked') || app.homeOpen) return;
     if (cur) { cur.go(false); return; }
     app.cmd('print');
   }, true);
