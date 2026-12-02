@@ -527,6 +527,8 @@ export class Grid {
   }
 
   px(v) { return (Math.round(v * this.S) + 0.5) / this.S; }
+  // the band (start, width) of the 2-CSS-px line that ends exactly at header edge v, snapped to device pixels
+  edgeBand(v) { const n = Math.max(2, Math.round(2 * this.dpr)), end = Math.round(v * this.S); return [(end - n) / this.S, n / this.S]; }
 
   drawCells(q) {
     const ctx = this.ctx, sh = this.sh, wb = this.wb, cells = sh.cells, styles = wb.styles;
@@ -1162,6 +1164,7 @@ export class Grid {
   hdrCols(hs, c0, c1, x0, x1) {
     const ctx = this.ctx, C = this.colors;
     ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, x1 - x0, HH); ctx.clip();
+    const sel = [];
     ctx.fillStyle = C.hdr; ctx.fillRect(x0, 0, x1 - x0, HH);
     ctx.strokeStyle = C.hdrLine; ctx.lineWidth = 1 / this.S;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1174,14 +1177,19 @@ export class Grid {
       ctx.font = (k ? '600' : '500') + ` 11px ${C.hdrFont}`;
       ctx.fillText(colName(c), x + w / 2, HH / 2 + 0.5);
       ctx.beginPath(); ctx.moveTo(this.px(x + w), 0); ctx.lineTo(this.px(x + w), HH); ctx.stroke();
+      if (k) sel.push(x, w);
     }
-    ctx.strokeStyle = C.hdrEdge;
-    ctx.beginPath(); ctx.moveTo(x0, this.px(HH)); ctx.lineTo(x1, this.px(HH)); ctx.stroke();
+    // 2-px edge between the headers and the sheet (always visible), accent under selected columns
+    const [ey, ew] = this.edgeBand(HH);
+    ctx.fillStyle = C.hdrEdge; ctx.fillRect(x0, ey, x1 - x0, ew);
+    ctx.fillStyle = C.accent;
+    for (let i = 0; i < sel.length; i += 2) ctx.fillRect(sel[i], ey, sel[i + 1], ew);
     ctx.restore();
   }
   hdrRows(hs, r0, r1, y0, y1) {
     const ctx = this.ctx, C = this.colors, g = this.geo();
     ctx.save(); ctx.beginPath(); ctx.rect(0, y0, g.hw, y1 - y0); ctx.clip();
+    const sel = [];
     ctx.fillStyle = C.hdr; ctx.fillRect(0, y0, g.hw, y1 - y0);
     ctx.strokeStyle = C.hdrLine; ctx.lineWidth = 1 / this.S;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1194,16 +1202,21 @@ export class Grid {
       ctx.font = (k ? '600' : '500') + ` 11px ${C.hdrFont}`;
       if (h >= 9) ctx.fillText(String(r + 1), g.hw / 2, y + h / 2 + 0.5);
       ctx.beginPath(); ctx.moveTo(0, this.px(y + h)); ctx.lineTo(g.hw, this.px(y + h)); ctx.stroke();
+      if (k) sel.push(y, h);
     }
-    ctx.strokeStyle = C.hdrEdge;
-    ctx.beginPath(); ctx.moveTo(this.px(g.hw), y0); ctx.lineTo(this.px(g.hw), y1); ctx.stroke();
+    const [ex, ew] = this.edgeBand(g.hw);
+    ctx.fillStyle = C.hdrEdge; ctx.fillRect(ex, y0, ew, y1 - y0);
+    ctx.fillStyle = C.accent;
+    for (let i = 0; i < sel.length; i += 2) ctx.fillRect(ex, sel[i], ew, sel[i + 1]);
     ctx.restore();
   }
   hdrCorner() {
     const ctx = this.ctx, C = this.colors, g = this.geo();
     ctx.fillStyle = C.hdr; ctx.fillRect(0, 0, g.hw, HH);
-    ctx.strokeStyle = C.hdrEdge; ctx.lineWidth = 1 / this.S;
-    ctx.beginPath(); ctx.moveTo(this.px(g.hw), 0); ctx.lineTo(this.px(g.hw), HH); ctx.moveTo(0, this.px(HH)); ctx.lineTo(g.hw, this.px(HH)); ctx.stroke();
+    const [ex, ew] = this.edgeBand(g.hw), [ey] = this.edgeBand(HH);
+    ctx.fillStyle = C.hdrEdge;
+    ctx.fillRect(ex, 0, ew, HH);
+    ctx.fillRect(0, ey, g.hw, ew);
     ctx.fillStyle = C.hdrLine;
     ctx.beginPath(); ctx.moveTo(g.hw - 4, HH - 13); ctx.lineTo(g.hw - 4, HH - 4); ctx.lineTo(g.hw - 13, HH - 4); ctx.closePath(); ctx.fill();
   }
