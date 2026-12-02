@@ -66,6 +66,7 @@
   --sw-excel: linear-gradient(135deg, #217346, #e6f2ea);
   --sw-graphite: linear-gradient(135deg, #2a2b2e, #45474b);
   --sw-cokelat: linear-gradient(135deg, #7a4a26 0%, #b07a4a 48%, #f6ead6 100%);
+  --sw-google: linear-gradient(135deg, #ffffff 0%, #edf2fa 55%, #c2e7ff 100%);
   color-scheme: light;
 }
 
@@ -1154,3 +1155,121 @@ body.home-open #linkchip, body.home-open #pagechip, body.home-open #celltip, bod
 .hm-arrow[hidden] { display: none; }
 @media (pointer: coarse) { .hm-arrow { display: none; } }
 .hm-back[hidden] { display: none; }
+
+/* ---------- Google Sheets (default theme, 2026-12-02): the look of docs.google.com/spreadsheets —
+   flat #f9fbfd chrome, pill toolbar #edf2fa, white formula bar + white headers, light-blue Share,
+   bottom tabs with a blue underline. Only looks change: every menu, tool and layout rule stays. ---------- */
+:root[data-theme="google"] {
+  --font: "Google Sans", Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --wall: #f9fbfd;
+  --glass: #f9fbfd; --glass-strong: #ffffff; --glass-solid: #ffffff;
+  --glass-border: transparent; --glass-edge: transparent; --glass-hi: none; --sheen: none;
+  --glass-shadow: 0 1px 2px 0 rgba(60, 64, 67, .3), 0 2px 6px 2px rgba(60, 64, 67, .15);
+  --text: #1f1f1f; --text-2: #444746; --text-3: #5e5e5e;
+  --line: #c4c7c5; --line-2: #e1e3e1;
+  --hover: rgba(68, 71, 70, .08); --press: rgba(68, 71, 70, .12);
+  --accent: #0b57d0; --accent-2: #d3e3fd; --accent-text: #ffffff;
+  --on: #d3e3fd; --menu-hover: rgba(31, 31, 31, .08); --kbd: #f1f3f4;
+  --inp-bg: #ffffff; --btn-bg: #ffffff;
+  --g-bg: #ffffff; --g-line: #e1e1e1;
+  --g-hdr: #ffffff; --g-hdr-text: #444746; --g-hdr-line: #c4c7c5; --g-hdr-edge: #c4c7c5;
+  --g-hdr-sel: #d3e3fd; --g-hdr-sel-text: #041e49; --g-hdr-all: #0b57d0;
+  --g-hdr-font: Roboto, Arial, sans-serif;
+  --g-text: #1f1f1f; --g-sel: rgba(14, 101, 235, .1); --g-freeze: #c4c7c5; --g-link: #1155cc;
+  --chart-text: #3c4043; --chart-grid: rgba(60, 64, 67, .12); --chart-bg: #ffffff;
+}
+:root[data-theme="google"] .wallpaper { display: none; }
+:root[data-theme="google"] body { background: #f9fbfd; }
+:root[data-theme="google"] .glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-theme="google"] .menu, :root[data-theme="google"] .dlg { -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* bars: flat, no card shadows */
+:root[data-theme="google"] .topbar, :root[data-theme="google"] .bottombar { background: #f9fbfd; border: 0; box-shadow: none; border-radius: 0; }
+:root[data-theme="google"] .toolbar { background: #edf2fa; border: 0; box-shadow: none; border-radius: 24px; }
+:root[data-theme="google"] .fxbar { background: #ffffff; border: 0; box-shadow: none; border-radius: 0; }
+:root[data-theme="google"] .grid-wrap { border-radius: 0; box-shadow: none; }
+:root[data-theme="google"] .sidebar { background: #ffffff; border: 0; border-radius: 16px; box-shadow: var(--glass-shadow); }
+/* title + menu bar */
+:root[data-theme="google"] .doc-title { font-weight: 400; color: #1f1f1f; }
+:root[data-theme="google"] .doc-title:hover { border-color: #747775; }
+:root[data-theme="google"] .doc-title:focus { border-color: #0b57d0; background: #fff; }
+:root[data-theme="google"] .mb-item { color: #1f1f1f; border-radius: 4px; }
+:root[data-theme="google"] .mb-item.open { background: rgba(68, 71, 70, .12); }
+:root[data-theme="google"] .mb-search { background: #e9eef6; border-radius: 4px; }
+:root[data-theme="google"] .save-state { color: #444746; }
+:root[data-theme="google"] .top-actions .icon-btn { color: #444746; }
+/* Share = Google's light-blue tonal pill */
+:root[data-theme="google"] .btn.primary.share { background: #c2e7ff; color: #001d35; box-shadow: none; font-weight: 500; }
+:root[data-theme="google"] .btn.primary.share:hover { filter: none; background: #b3ddf7; box-shadow: 0 1px 2px 0 rgba(60, 64, 67, .3), 0 1px 3px 1px rgba(60, 64, 67, .15); }
+:root[data-theme="google"] .btn.primary { box-shadow: none; }
+:root[data-theme="google"] .btn.primary:hover { filter: none; background: #0842a0; box-shadow: 0 1px 2px 0 rgba(60, 64, 67, .3), 0 1px 3px 1px rgba(60, 64, 67, .15); }
+:root[data-theme="google"] .btn:not(.primary):not(.danger):not(.link) { border-color: #747775; color: #0b57d0; background: transparent; }
+:root[data-theme="google"] .btn:not(.primary):not(.danger):not(.link):hover { background: rgba(11, 87, 208, .08); }
+/* toolbar buttons */
+:root[data-theme="google"] .tb-btn { border-radius: 4px; color: #444746; }
+:root[data-theme="google"] .tb-btn:hover { background: rgba(68, 71, 70, .08); color: #1f1f1f; }
+:root[data-theme="google"] .tb-btn.on { background: #d3e3fd; color: #041e49; }
+:root[data-theme="google"] .tb-sep { background: #c7c7c7; }
+:root[data-theme="google"] .tb-size { border-color: #747775; border-radius: 4px; background: transparent; }
+:root[data-theme="google"] .color-bar { box-shadow: none; }
+/* formula bar: white strip, grey divider after the name box, line above the sheet */
+:root[data-theme="google"] .namebox { border-radius: 4px; font-weight: 400; font-family: Roboto, Arial, sans-serif; }
+:root[data-theme="google"] .fx-sep { background: #c7c7c7; height: 22px; }
+:root[data-theme="google"] .fx-icon { color: #444746; }
+:root[data-theme="google"] .fx-input, :root[data-theme="google"] .fx-hl { font-family: Roboto, Arial, sans-serif; }
+:root[data-theme="google"] .grid-wrap { border-top: 1px solid #e1e3e1; }
+/* sheet tabs: active = pale blue + blue underline */
+:root[data-theme="google"] .tabs { gap: 0; padding: 0 4px; }
+:root[data-theme="google"] .tab { border-radius: 0; color: #444746; font-weight: 500; padding: 0 6px 0 14px; }
+:root[data-theme="google"] .tab:hover { background: rgba(68, 71, 70, .08); color: #1f1f1f; }
+:root[data-theme="google"] .tab.active { background: #e1e9f7; color: #0b57d0; box-shadow: inset 0 -3px 0 #0b57d0; }
+:root[data-theme="google"] .tab::after { left: 0; right: 0; bottom: auto; top: 0; height: 3px; border-radius: 0; }
+:root[data-theme="google"] .bottombar .icon-btn { color: #444746; }
+:root[data-theme="google"] .stat-btn { border-radius: 4px; }
+:root[data-theme="google"] .zoom-val { border-radius: 4px; }
+/* menus & dialogs: white Material surfaces */
+:root[data-theme="google"] .menu { background: #ffffff; border: 0; border-radius: 4px; padding: 6px 0; box-shadow: var(--glass-shadow); }
+:root[data-theme="google"] .menu-item { border-radius: 0; padding: 0 16px 0 12px; }
+:root[data-theme="google"] .menu-sep { margin: 6px 0; background: #e1e3e1; }
+:root[data-theme="google"] .menu.popup, :root[data-theme="google"] .sub-pop { padding: 8px; border-radius: 8px; }
+:root[data-theme="google"] .menu.popup .menu-item { border-radius: 4px; }
+:root[data-theme="google"] .dlg { background: #ffffff; border: 0; border-radius: 8px; box-shadow: 0 4px 4px 0 rgba(60, 64, 67, .3), 0 8px 12px 6px rgba(60, 64, 67, .15); }
+:root[data-theme="google"] .dlg-head h2 { font-weight: 400; font-size: 22px; letter-spacing: 0; }
+:root[data-theme="google"] .dlg-back { background: rgba(32, 33, 36, .6); }
+:root[data-theme="google"] .inp { border-radius: 4px; border-color: #747775; }
+:root[data-theme="google"] .inp:focus { border-color: #0b57d0; box-shadow: inset 0 0 0 1px #0b57d0; }
+:root[data-theme="google"] .linkchip, :root[data-theme="google"] .pagechip, :root[data-theme="google"] .celltip { background: #ffffff; border: 0; }
+:root[data-theme="google"] .sheet-btn { border-radius: 4px; background: #e1e9f7; color: #0b57d0; }
+/* start page */
+:root[data-theme="google"] .home-page { background: #f9fbfd; }
+:root[data-theme="google"] .hm-top { background: #f9fbfd; border-radius: 0; box-shadow: none; border: 0; }
+:root[data-theme="google"] .hm-search .inp { background: #e9eef6; border-color: transparent; border-radius: 24px; }
+:root[data-theme="google"] .hm-search .inp:focus { background: #fff; box-shadow: var(--glass-shadow); }
+:root[data-theme="google"] .hm-strip .tpl, :root[data-theme="google"] .hm-files .fb-table { background: #ffffff; }
+
+/* desktop / tablet: Google's edge-to-edge layout (phones keep their own slim, safe-area-aware sizes) */
+@media (min-width: 641px) and (orientation: portrait), (min-width: 641px) and (min-height: 501px) {
+  :root[data-theme="google"] #app { padding: 0; gap: 0; }
+  :root[data-theme="google"] .topbar { min-height: 64px; padding: 8px 16px 4px 10px; gap: 8px; }
+  :root[data-theme="google"] .logo { width: 48px; height: 48px; border-radius: 50%; }
+  :root[data-theme="google"] .logo img { width: 36px; height: 36px; }
+  :root[data-theme="google"] .title-row { gap: 6px; }
+  :root[data-theme="google"] .doc-title { font-size: 18px; padding: 1px 6px; }
+  :root[data-theme="google"] .menubar { margin-left: 0; }
+  :root[data-theme="google"] .mb-item { font-size: 14px; padding: 3px 7px; }
+  :root[data-theme="google"] .mb-search { height: 30px; font-size: 14px; }
+  :root[data-theme="google"] .top-actions { gap: 6px; }
+  :root[data-theme="google"] .top-actions .icon-btn { width: 40px; height: 40px; }
+  :root[data-theme="google"] .top-actions .icon-btn .ms { font-size: 24px; }
+  :root[data-theme="google"] .share { height: 40px; padding: 0 24px 0 16px; border-radius: 24px; font-size: 14px; gap: 8px; margin-left: 4px; }
+  :root[data-theme="google"] .toolbar { margin: 4px 16px 8px; height: 40px; padding: 0 8px; }
+  :root[data-theme="google"] .tb-btn { height: 28px; min-width: 28px; }
+  :root[data-theme="google"] .tb-sep { height: 20px; margin: 0 6px; }
+  :root[data-theme="google"] .fxbar { height: 30px; padding: 0 8px 0 6px; }
+  :root[data-theme="google"] .namebox { width: 92px; height: 24px; font-size: 14px; }
+  :root[data-theme="google"] .fx-input, :root[data-theme="google"] .fx-hl { font-size: 14px; padding-top: 6px; }
+  :root[data-theme="google"] .workspace { gap: 0; }
+  :root[data-theme="google"] body.side-open .sidebar { margin: 0 8px 8px; }
+  :root[data-theme="google"] .bottombar { height: 40px; padding: 0 8px; }
+  :root[data-theme="google"] .tab { font-size: 14px; }
+  :root[data-theme="google"] .menu-item { min-height: 32px; font-size: 14px; }
+}

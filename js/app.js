@@ -29,6 +29,7 @@ const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 export const MOD = isMac ? '⌘' : 'Ctrl';
 
 const THEMES = [
+  { id: 'google', label: 'Google Sheets', dark: false },
   { id: 'glass-light', label: 'Kaca Terang', dark: false },
   { id: 'glass-dark', label: 'Kaca Gelap', dark: true },
   { id: 'aurora', label: 'Aurora', dark: false },
@@ -64,7 +65,9 @@ export class App {
   loadSettings() {
     let s = {};
     try { s = JSON.parse(localStorage.getItem('as.settings') || '{}'); } catch { /* ignore */ }
-    return { theme: 'glass-light', glass: true, autocomplete: true, stats: ['sum', 'avg', 'count'], ...s };
+    // 2026-12-02: the Google Sheets look became the default theme — every browser switches to it once (Tema menu switches back)
+    if ((s.themeV || 0) < 2) { s.theme = 'google'; s.themeV = 2; try { localStorage.setItem('as.settings', JSON.stringify(s)); } catch { /* ignore */ } }
+    return { theme: 'google', glass: true, autocomplete: true, stats: ['sum', 'avg', 'count'], ...s };
   }
   saveSettings() { try { localStorage.setItem('as.settings', JSON.stringify(this.settings)); } catch { /* ignore */ } }
 

@@ -68,6 +68,7 @@ export class Grid {
       hdrLine: v('--g-hdr-line') || '#c4c7c5', hdrSel: v('--g-hdr-sel') || '#d3e3fd', hdrSelText: v('--g-hdr-sel-text') || '#0b57d0',
       hdrAll: v('--g-hdr-all') || '#0b57d0', hdrEdge: v('--g-hdr-edge') || '#8b97a8', text: v('--g-text') || '#1f1f1f', accent: v('--accent') || '#1a73e8',
       selFill: v('--g-sel') || 'rgba(26,115,232,.1)', freeze: v('--g-freeze') || '#c4c7c5', link: v('--g-link') || '#1155cc',
+      hdrFont: v('--g-hdr-font') || `Inter, ${FALLBACK}`,
     };
     this.render();
   }
@@ -1170,7 +1171,7 @@ export class Grid {
       const k = hs.col(c);
       if (k) { ctx.fillStyle = k === 2 ? C.hdrAll : C.hdrSel; ctx.fillRect(x, 0, w, HH); }
       ctx.fillStyle = k === 2 ? '#fff' : k ? C.hdrSelText : C.hdrText;
-      ctx.font = (k ? '600' : '500') + ` 11px Inter, ${FALLBACK}`;
+      ctx.font = (k ? '600' : '500') + ` 11px ${C.hdrFont}`;
       ctx.fillText(colName(c), x + w / 2, HH / 2 + 0.5);
       ctx.beginPath(); ctx.moveTo(this.px(x + w), 0); ctx.lineTo(this.px(x + w), HH); ctx.stroke();
     }
@@ -1190,7 +1191,7 @@ export class Grid {
       const k = hs.row(r);
       if (k) { ctx.fillStyle = k === 2 ? C.hdrAll : C.hdrSel; ctx.fillRect(0, y, g.hw, h); }
       ctx.fillStyle = k === 2 ? '#fff' : k ? C.hdrSelText : C.hdrText;
-      ctx.font = (k ? '600' : '500') + ` 11px Inter, ${FALLBACK}`;
+      ctx.font = (k ? '600' : '500') + ` 11px ${C.hdrFont}`;
       if (h >= 9) ctx.fillText(String(r + 1), g.hw / 2, y + h / 2 + 0.5);
       ctx.beginPath(); ctx.moveTo(0, this.px(y + h)); ctx.lineTo(g.hw, this.px(y + h)); ctx.stroke();
     }
