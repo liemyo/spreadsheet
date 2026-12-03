@@ -800,7 +800,7 @@ export class App {
         case 'z': this.redo(); return true;
         case 'e': this.cmd('align', 'center'); return true;
         case 'l': this.cmd('align', 'left'); return true;
-        case 'r': this.cmd('align', 'right'); return true;
+        case 'r': return false;   // ⌘⇧R / Ctrl+Shift+R = muat ulang paksa browser, bukan rata kanan
         case 'f': this.cmd('toggleFilter'); return true;
         case 'v': this.pasteMode = 'values'; this.pasteSeen = false; setTimeout(() => { if (!this.pasteSeen) this.pasteFromMenu('values'); this.pasteMode = null; }, 250); return false;
         case 'h': D.replaceDialog(this, true); return true;

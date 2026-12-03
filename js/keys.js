@@ -73,7 +73,7 @@ export const SHORTCUTS = [
   S('strike', 'Format teks & sel', 'Coret', ['Mod+Shift+X', 'Alt+Shift+5', 'Mod+5']),
   S('alignLeft', 'Format teks & sel', 'Rata kiri', ['Mod+Shift+L']),
   S('alignCenter', 'Format teks & sel', 'Rata tengah', ['Mod+Shift+E']),
-  S('alignRight', 'Format teks & sel', 'Rata kanan', ['Mod+Shift+R']),
+  S('alignRight', 'Format teks & sel', 'Rata kanan', []),   // ⌘⇧R / Ctrl+Shift+R = muat ulang paksa browser
   S('valignMenu', 'Format teks & sel', 'Perataan vertikal (atas / tengah / bawah)', ['Alt+Shift+A']),
   S('wrap', 'Format teks & sel', 'Kemas teks (aktif / nonaktif)', ['Alt+Shift+W']),
   S('rotateMenu', 'Format teks & sel', 'Rotasi teks', ['Alt+Shift+R']),
