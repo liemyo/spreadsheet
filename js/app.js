@@ -1093,7 +1093,11 @@ export class App {
       if (b) b.dataset.tip = KY.tip(label, sc);
     }
     this.fx.nameBox.dataset.tip = KY.tip('Kotak nama: ketik sel atau rentang, lalu Enter', 'goto');
-    window.addEventListener('beforeunload', () => { if (this.wb?.dirty) store.saveDoc(this.wb); });
+    // a pending autosave is written right away when the page is hidden or closed (only when something changed)
+    const flush = () => { if (this.wb?.dirty) { this.saveLater.cancel?.(); this.save(); } };
+    window.addEventListener('beforeunload', flush);
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
     window.addEventListener('resize', () => { this.showLinkChip(); PG.breakChip(this); });
     const chipLater = debounce(() => PG.breakChip(this), 120);
     this.grid.scroller.addEventListener('scroll', () => { document.getElementById('pagechip')?.classList.remove('show'); chipLater(); }, { passive: true });
